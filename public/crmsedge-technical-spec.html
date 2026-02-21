@@ -1,0 +1,3294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRMsedge Technical Specification - FormsEdge Integration</title>
+  <style>
+    :root {
+      --bg: #0f0f23;
+      --bg-secondary: #1a1a2e;
+      --bg-tertiary: #16213e;
+      --text: #e4e4e7;
+      --text-muted: #a1a1aa;
+      --accent: #8b5cf6;
+      --accent-secondary: #06b6d4;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --border: #27272a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 {
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    h2 {
+      font-size: 1.75rem;
+      color: var(--accent);
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+    h3 {
+      font-size: 1.25rem;
+      color: var(--accent-secondary);
+      margin: 1.5rem 0 0.75rem;
+    }
+    h4 {
+      font-size: 1rem;
+      color: var(--text);
+      margin: 1rem 0 0.5rem;
+    }
+    p { margin: 0.75rem 0; color: var(--text-muted); }
+    .subtitle { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+    .card-accent {
+      border-left: 4px solid var(--accent);
+    }
+    .card-success {
+      border-left: 4px solid var(--success);
+    }
+    .card-warning {
+      border-left: 4px solid var(--warning);
+    }
+    pre {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'Fira Code', 'Monaco', monospace;
+      font-size: 0.85rem;
+      margin: 1rem 0;
+    }
+    code {
+      background: var(--bg-tertiary);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-family: 'Fira Code', 'Monaco', monospace;
+      font-size: 0.9rem;
+    }
+    pre code { background: none; padding: 0; }
+    .sql { color: #a78bfa; }
+    .ts { color: #06b6d4; }
+    .comment { color: #6b7280; }
+    ul, ol { margin: 0.75rem 0; padding-left: 1.5rem; color: var(--text-muted); }
+    li { margin: 0.4rem 0; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li { 
+      padding: 0.5rem 0 0.5rem 2rem; 
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist li::before {
+      content: '☐';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 1.1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-purple { background: rgba(139, 92, 246, 0.2); color: var(--accent); }
+    .badge-cyan { background: rgba(6, 182, 212, 0.2); color: var(--accent-secondary); }
+    .badge-green { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+    .badge-yellow { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg-tertiary);
+      color: var(--accent);
+    }
+    td { color: var(--text-muted); }
+    .toc {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+    .toc a {
+      color: var(--accent-secondary);
+      text-decoration: none;
+    }
+    .toc a:hover { text-decoration: underline; }
+    .diagram {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+      font-family: monospace;
+      white-space: pre;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .highlight { color: var(--accent); font-weight: 600; }
+    .file-header {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 0.5rem 1rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: var(--accent-secondary);
+    }
+    .file-header + pre {
+      border-radius: 0 0 8px 8px;
+      margin-top: 0;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CRMsedge Technical Specification</h1>
+      <p class="subtitle">Complete Blueprint for FormsEdge-Integrated CRM • Option B: Separate Database Architecture</p>
+      <p><span class="badge badge-purple">Version 1.0</span> <span class="badge badge-cyan">Lovable Project</span></p>
+    </header>
+
+    <nav class="toc">
+      <h3>📋 Table of Contents</h3>
+      <ol>
+        <li><a href="#overview">Project Overview</a></li>
+        <li><a href="#architecture">Architecture & Data Flow</a></li>
+        <li><a href="#database">Database Schema (Complete SQL)</a></li>
+        <li><a href="#edge-functions">Edge Functions (Complete Code)</a></li>
+        <li><a href="#components">React Components (Templates)</a></li>
+        <li><a href="#hooks">Custom Hooks</a></li>
+        <li><a href="#formsedge">FormsEdge Integration Points</a></li>
+        <li><a href="#security">Security Considerations</a></li>
+        <li><a href="#checklist">Implementation Checklist</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 1: OVERVIEW -->
+    <section id="overview">
+      <h2>1. Project Overview</h2>
+      
+      <div class="card card-accent">
+        <h3>What is CRMsedge?</h3>
+        <p>A standalone CRM SaaS application that integrates with FormsEdge via webhooks and API. Form submissions automatically create/update contacts in CRMsedge, providing a complete lead management solution.</p>
+      </div>
+
+      <h3>Key Features</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>👥 Contact Management</h4>
+          <p>Full CRUD for contacts with custom fields, tags, and activity timeline</p>
+        </div>
+        <div class="card">
+          <h4>🔗 FormsEdge Integration</h4>
+          <p>Webhook receiver for automatic contact creation from form submissions</p>
+        </div>
+        <div class="card">
+          <h4>📊 Deal Pipeline</h4>
+          <p>Kanban-style deal management with customizable stages</p>
+        </div>
+        <div class="card">
+          <h4>✅ Task Management</h4>
+          <p>Tasks linked to contacts with due dates and reminders</p>
+        </div>
+        <div class="card">
+          <h4>🏢 Multi-Tenant</h4>
+          <p>Organization-based data isolation with role-based access</p>
+        </div>
+        <div class="card">
+          <h4>📈 Activity Timeline</h4>
+          <p>Complete history of all interactions per contact</p>
+        </div>
+      </div>
+
+      <h3>Tech Stack</h3>
+      <table>
+        <tr><th>Layer</th><th>Technology</th></tr>
+        <tr><td>Frontend</td><td>React 18 + TypeScript + Vite + Tailwind CSS</td></tr>
+        <tr><td>Backend</td><td>Supabase (Lovable Cloud)</td></tr>
+        <tr><td>Database</td><td>PostgreSQL with RLS</td></tr>
+        <tr><td>Edge Functions</td><td>Deno (Supabase Edge Functions)</td></tr>
+        <tr><td>Auth</td><td>Supabase Auth (Email + OAuth)</td></tr>
+      </table>
+    </section>
+
+    <!-- SECTION 2: ARCHITECTURE -->
+    <section id="architecture">
+      <h2>2. Architecture & Data Flow</h2>
+
+      <h3>System Architecture Diagram</h3>
+      <div class="diagram">
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              FORMSEDGE (Existing)                               │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐    ┌──────────────────┐    ┌─────────────────────────────┐    │
+│  │  Form View  │───▶│ form_responses   │───▶│  webhook-dispatcher         │    │
+│  │  (Submit)   │    │ form_resp_answers│    │  (Edge Function)            │    │
+│  └─────────────┘    └──────────────────┘    └──────────────┬──────────────┘    │
+│                                                            │                    │
+│  ┌─────────────────────────────────────────────────────────┼──────────────────┐│
+│  │  form_integrations table                                │                  ││
+│  │  - type: 'crmsedge'                                     │                  ││
+│  │  - webhook_url: 'https://crmsedge.../webhook-receiver'  │                  ││
+│  │  - webhook_secret: 'user-generated-secret'              ▼                  ││
+│  └─────────────────────────────────────────────────────────┼──────────────────┘│
+└────────────────────────────────────────────────────────────┼────────────────────┘
+                                                             │
+                          HTTPS POST with HMAC Signature     │
+                          X-FormsEdge-Signature: sha256=...  │
+                                                             │
+┌────────────────────────────────────────────────────────────┼────────────────────┐
+│                              CRMSEDGE (New Project)        │                    │
+├────────────────────────────────────────────────────────────┼────────────────────┤
+│                                                            ▼                    │
+│  ┌─────────────────────────────────────────────────────────────────────────┐   │
+│  │  crm-webhook-receiver (Edge Function)                                    │   │
+│  │  1. Verify HMAC signature                                                │   │
+│  │  2. Check event_id idempotency                                           │   │
+│  │  3. Extract email from answers                                           │   │
+│  │  4. Upsert contact (create or update)                                    │   │
+│  │  5. Create activity record                                               │   │
+│  │  6. Log webhook                                                          │   │
+│  └──────────────────────────────────┬──────────────────────────────────────┘   │
+│                                     │                                           │
+│                                     ▼                                           │
+│  ┌──────────────────────────────────────────────────────────────────────────┐  │
+│  │  Database Tables                                                          │  │
+│  │  ┌──────────────┐ ┌──────────────┐ ┌────────────────────┐ ┌────────────┐ │  │
+│  │  │organizations │ │  contacts    │ │contact_activities  │ │webhook_logs│ │  │
+│  │  │              │ │              │ │                    │ │            │ │  │
+│  │  │ id           │ │ id           │ │ id                 │ │ id         │ │  │
+│  │  │ name         │◀│ org_id       │◀│ contact_id         │ │ event_id   │ │  │
+│  │  │ slug         │ │ email        │ │ activity_type      │ │ payload    │ │  │
+│  │  └──────────────┘ │ first_name   │ │ title              │ │ status     │ │  │
+│  │                   │ custom_fields│ │ metadata           │ └────────────┘ │  │
+│  │                   └──────────────┘ └────────────────────┘                │  │
+│  └──────────────────────────────────────────────────────────────────────────┘  │
+│                                                                                 │
+│  ┌──────────────────────────────────────────────────────────────────────────┐  │
+│  │  React Frontend                                                           │  │
+│  │  - Dashboard with stats                                                   │  │
+│  │  - Contact list with search/filter                                        │  │
+│  │  - Contact detail with activity timeline                                  │  │
+│  │  - FormsEdge connection setup                                             │  │
+│  │  - Deal pipeline (Kanban)                                                 │  │
+│  │  - Task management                                                        │  │
+│  └──────────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────────┘
+      </div>
+
+      <h3>FormsEdge Webhook Payload Format (Verified)</h3>
+      <p>This is the exact payload format sent by FormsEdge's <code>webhook-dispatcher</code>:</p>
+      <div class="file-header">FormsEdgeWebhookEvent (TypeScript Interface)</div>
+      <pre><code class="ts">interface FormsEdgeWebhookEvent {
+  event_id: string;                    // UUID - use for idempotency
+  event_type: 'form_response';         // Currently only this type
+  created_at: string;                  // ISO 8601 timestamp
+  form_response: {
+    id: string;                        // Response UUID
+    form_id: string;                   // Form UUID
+    form_title: string;                // Human-readable form name
+    status: 'complete' | 'partial';
+    respondent_id: string | null;      // If authenticated
+    respondent_email: string | null;   // If collected
+    created_at: string;
+    submitted_at: string | null;
+    url_params: Record&lt;string, string&gt;;
+    metadata: {
+      completion_time_seconds?: number;
+      completion_time_label?: string;  // e.g., "2m 30s"
+      user_agent?: string;
+      ip_address?: string;
+      referer?: string;
+    };
+    answers: Array&lt;{
+      field: {
+        id: string;
+        label: string;
+        type: string;                  // 'text', 'email', 'phone', etc.
+        ref?: string | null;
+      };
+      type: string;
+      value: any;                      // String, number, array, etc.
+      file_urls?: string[];            // For file upload fields
+    }&gt;;
+  };
+}</code></pre>
+
+      <h3>HMAC Signature Verification</h3>
+      <p>FormsEdge sends an <code>X-FormsEdge-Signature</code> header in format <code>sha256=&lt;hex&gt;</code>:</p>
+      <div class="file-header">HMAC Generation (from FormsEdge)</div>
+      <pre><code class="ts">// FormsEdge generates signature like this:
+const encoder = new TextEncoder();
+const keyData = encoder.encode(webhookSecret);
+const messageData = encoder.encode(JSON.stringify(payload));
+
+const cryptoKey = await crypto.subtle.importKey(
+  'raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+);
+
+const signature = await crypto.subtle.sign('HMAC', cryptoKey, messageData);
+const hashHex = Array.from(new Uint8Array(signature))
+  .map(b => b.toString(16).padStart(2, '0')).join('');
+
+// Header value: `sha256=${hashHex}`</code></pre>
+    </section>
+
+    <!-- SECTION 3: DATABASE -->
+    <section id="database">
+      <h2>3. Database Schema (Complete SQL)</h2>
+      
+      <div class="card card-warning">
+        <h4>⚠️ Important Notes</h4>
+        <ul>
+          <li>Run these migrations in order</li>
+          <li>Roles are stored in <code>user_roles</code> table (not profiles) per security best practices</li>
+          <li>All tables have RLS enabled with proper policies</li>
+          <li>Use <code>SECURITY DEFINER</code> functions to check roles (prevents RLS recursion)</li>
+        </ul>
+      </div>
+
+      <h3>Migration 1: Enums and Base Types</h3>
+      <div class="file-header">supabase/migrations/001_enums.sql</div>
+      <pre><code class="sql">-- App roles enum
+CREATE TYPE public.app_role AS ENUM ('owner', 'admin', 'member');
+
+-- Contact source enum
+CREATE TYPE public.contact_source AS ENUM (
+  'manual', 
+  'formsedge_webhook', 
+  'import', 
+  'api'
+);
+
+-- Activity type enum
+CREATE TYPE public.activity_type AS ENUM (
+  'form_submission',
+  'email_sent',
+  'email_received',
+  'call',
+  'meeting',
+  'note',
+  'deal_created',
+  'deal_updated',
+  'deal_won',
+  'deal_lost',
+  'task_completed'
+);
+
+-- Deal stage enum
+CREATE TYPE public.deal_stage AS ENUM (
+  'lead',
+  'qualified',
+  'proposal',
+  'negotiation',
+  'won',
+  'lost'
+);
+
+-- Task priority enum
+CREATE TYPE public.task_priority AS ENUM ('low', 'medium', 'high', 'urgent');</code></pre>
+
+      <h3>Migration 2: Organizations</h3>
+      <div class="file-header">supabase/migrations/002_organizations.sql</div>
+      <pre><code class="sql">-- Organizations table
+CREATE TABLE public.organizations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  logo_url TEXT,
+  settings JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Organization members (links users to orgs)
+CREATE TABLE public.organization_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role app_role NOT NULL DEFAULT 'member',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE(organization_id, user_id)
+);
+
+-- Enable RLS
+ALTER TABLE public.organizations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.organization_members ENABLE ROW LEVEL SECURITY;
+
+-- Create security definer function for role checks
+CREATE OR REPLACE FUNCTION public.has_org_role(
+  _user_id UUID, 
+  _org_id UUID, 
+  _roles app_role[]
+)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.organization_members
+    WHERE user_id = _user_id
+      AND organization_id = _org_id
+      AND role = ANY(_roles)
+  )
+$$;
+
+-- RLS Policies for organizations
+CREATE POLICY "Users can view orgs they belong to"
+  ON public.organizations FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = organizations.id
+        AND user_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Owners can update their org"
+  ON public.organizations FOR UPDATE
+  USING (public.has_org_role(auth.uid(), id, ARRAY['owner'::app_role]));
+
+CREATE POLICY "Anyone can create an org"
+  ON public.organizations FOR INSERT
+  WITH CHECK (true);
+
+-- RLS Policies for organization_members
+CREATE POLICY "Members can view their org members"
+  ON public.organization_members FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members om
+      WHERE om.organization_id = organization_members.organization_id
+        AND om.user_id = auth.uid()
+    )
+  );
+
+-- FIX #1: FOR ALL policies need both USING and WITH CHECK for INSERT to work
+CREATE POLICY "Owners/admins can manage members"
+  ON public.organization_members FOR ALL
+  USING (public.has_org_role(auth.uid(), organization_id, ARRAY['owner'::app_role, 'admin'::app_role]))
+  WITH CHECK (public.has_org_role(auth.uid(), organization_id, ARRAY['owner'::app_role, 'admin'::app_role]));
+
+-- Indexes
+CREATE INDEX idx_org_members_user ON public.organization_members(user_id);
+CREATE INDEX idx_org_members_org ON public.organization_members(organization_id);</code></pre>
+
+      <h3>Migration 3: User Roles (Security Critical)</h3>
+      <div class="file-header">supabase/migrations/003_user_roles.sql</div>
+      <pre><code class="sql">-- User roles table (separate from profiles per security requirements)
+CREATE TABLE public.user_roles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role app_role NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE(user_id, role)
+);
+
+-- Enable RLS
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+
+-- Security definer function to check user roles
+CREATE OR REPLACE FUNCTION public.has_role(_user_id UUID, _role app_role)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.user_roles
+    WHERE user_id = _user_id
+      AND role = _role
+  )
+$$;
+
+-- RLS Policies
+CREATE POLICY "Users can view own roles"
+  ON public.user_roles FOR SELECT
+  USING (auth.uid() = user_id);
+
+-- Index
+CREATE INDEX idx_user_roles_user ON public.user_roles(user_id);</code></pre>
+
+      <h3>Migration 4: Profiles</h3>
+      <div class="file-header">supabase/migrations/004_profiles.sql</div>
+      <pre><code class="sql">-- User profiles
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+  email TEXT,
+  full_name TEXT,
+  first_name TEXT,
+  last_name TEXT,
+  avatar_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Users can view own profile"
+  ON public.profiles FOR SELECT
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own profile"
+  ON public.profiles FOR UPDATE
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert own profile"
+  ON public.profiles FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+-- Trigger to create profile on signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (user_id, email, full_name, first_name, last_name)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    NEW.raw_user_meta_data ->> 'full_name',
+    NEW.raw_user_meta_data ->> 'first_name',
+    NEW.raw_user_meta_data ->> 'last_name'
+  );
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- Index
+CREATE INDEX idx_profiles_user ON public.profiles(user_id);</code></pre>
+
+      <h3>Migration 5: FormsEdge Connections</h3>
+      <div class="file-header">supabase/migrations/005_formsedge_connections.sql</div>
+      <pre><code class="sql">-- Stores FormsEdge integration connections
+CREATE TABLE public.formsedge_connections (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  connection_name TEXT NOT NULL DEFAULT 'FormsEdge Connection',
+  webhook_secret TEXT NOT NULL,           -- Used to verify HMAC signatures
+  formsedge_form_id TEXT,                 -- Optional: specific form ID (NULL = global)
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  field_mapping JSONB DEFAULT '{}'::jsonb, -- Maps form fields to contact fields
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Standard unique for specific form connections
+  UNIQUE(organization_id, formsedge_form_id)
+);
+
+-- FIX #3: Partial unique index for global connections (NULL formsedge_form_id)
+-- This ensures only ONE global connection per org
+CREATE UNIQUE INDEX uniq_formsedge_conn_global
+  ON public.formsedge_connections(organization_id)
+  WHERE formsedge_form_id IS NULL;
+
+-- Enable RLS
+ALTER TABLE public.formsedge_connections ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Org members can view connections"
+  ON public.formsedge_connections FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = formsedge_connections.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- FIX #1: FOR ALL policies need both USING and WITH CHECK for INSERT to work
+CREATE POLICY "Owners/admins can manage connections"
+  ON public.formsedge_connections FOR ALL
+  USING (public.has_org_role(auth.uid(), organization_id, ARRAY['owner'::app_role, 'admin'::app_role]))
+  WITH CHECK (public.has_org_role(auth.uid(), organization_id, ARRAY['owner'::app_role, 'admin'::app_role]));
+
+-- Indexes
+CREATE INDEX idx_connections_org ON public.formsedge_connections(organization_id);
+CREATE INDEX idx_connections_form ON public.formsedge_connections(formsedge_form_id);</code></pre>
+
+      <h3>Migration 6: Contacts</h3>
+      <div class="file-header">supabase/migrations/006_contacts.sql</div>
+      <pre><code class="sql">-- Contacts table
+CREATE TABLE public.contacts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  
+  -- Core fields
+  email TEXT NOT NULL,
+  first_name TEXT,
+  last_name TEXT,
+  full_name TEXT GENERATED ALWAYS AS (
+    COALESCE(first_name, '') || 
+    CASE WHEN first_name IS NOT NULL AND last_name IS NOT NULL THEN ' ' ELSE '' END || 
+    COALESCE(last_name, '')
+  ) STORED,
+  
+  -- Contact details
+  phone TEXT,
+  company TEXT,
+  job_title TEXT,
+  website TEXT,
+  address JSONB DEFAULT '{}'::jsonb,  -- { street, city, state, zip, country }
+  
+  -- Source tracking
+  source contact_source NOT NULL DEFAULT 'manual',
+  source_id TEXT,                      -- e.g., form_id or import batch ID
+  source_details JSONB DEFAULT '{}'::jsonb,
+  
+  -- Custom fields and metadata
+  custom_fields JSONB DEFAULT '{}'::jsonb,
+  tags TEXT[] DEFAULT '{}',
+  
+  -- Timestamps
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_activity_at TIMESTAMPTZ,
+  
+  -- Ensure unique email per org
+  UNIQUE(organization_id, email)
+);
+
+-- Enable RLS
+ALTER TABLE public.contacts ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Org members can view contacts"
+  ON public.contacts FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = contacts.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Org members can insert contacts"
+  ON public.contacts FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = contacts.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Org members can update contacts"
+  ON public.contacts FOR UPDATE
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = contacts.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Owners/admins can delete contacts"
+  ON public.contacts FOR DELETE
+  USING (public.has_org_role(auth.uid(), organization_id, ARRAY['owner'::app_role, 'admin'::app_role]));
+
+-- Indexes
+CREATE INDEX idx_contacts_org ON public.contacts(organization_id);
+CREATE INDEX idx_contacts_email ON public.contacts(email);
+CREATE INDEX idx_contacts_source ON public.contacts(source);
+CREATE INDEX idx_contacts_tags ON public.contacts USING GIN(tags);
+CREATE INDEX idx_contacts_created ON public.contacts(created_at DESC);
+
+-- Full-text search
+CREATE INDEX idx_contacts_search ON public.contacts 
+  USING GIN(to_tsvector('english', 
+    COALESCE(first_name, '') || ' ' || 
+    COALESCE(last_name, '') || ' ' || 
+    COALESCE(email, '') || ' ' || 
+    COALESCE(company, '')
+  ));</code></pre>
+
+      <h3>Migration 7: Contact Activities</h3>
+      <div class="file-header">supabase/migrations/007_contact_activities.sql</div>
+      <pre><code class="sql">-- Activity timeline for contacts
+CREATE TABLE public.contact_activities (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  contact_id UUID NOT NULL REFERENCES public.contacts(id) ON DELETE CASCADE,
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  
+  -- Activity details
+  activity_type activity_type NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  metadata JSONB DEFAULT '{}'::jsonb,  -- Stores form submission data, etc.
+  
+  -- Actor (who performed the activity)
+  performed_by UUID REFERENCES auth.users(id),  -- NULL for automated activities
+  
+  -- Timestamps
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.contact_activities ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Org members can view activities"
+  ON public.contact_activities FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = contact_activities.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Org members can create activities"
+  ON public.contact_activities FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = contact_activities.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- Indexes
+CREATE INDEX idx_activities_contact ON public.contact_activities(contact_id);
+CREATE INDEX idx_activities_org ON public.contact_activities(organization_id);
+CREATE INDEX idx_activities_type ON public.contact_activities(activity_type);
+CREATE INDEX idx_activities_created ON public.contact_activities(created_at DESC);
+
+-- Trigger to update contact's last_activity_at
+CREATE OR REPLACE FUNCTION public.update_contact_last_activity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  UPDATE public.contacts
+  SET last_activity_at = NEW.created_at, updated_at = now()
+  WHERE id = NEW.contact_id;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER on_activity_created
+  AFTER INSERT ON public.contact_activities
+  FOR EACH ROW EXECUTE FUNCTION public.update_contact_last_activity();</code></pre>
+
+      <h3>Migration 8: Deals</h3>
+      <div class="file-header">supabase/migrations/008_deals.sql</div>
+      <pre><code class="sql">-- Deals/Pipeline
+CREATE TABLE public.deals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  contact_id UUID REFERENCES public.contacts(id) ON DELETE SET NULL,
+  
+  -- Deal info
+  title TEXT NOT NULL,
+  description TEXT,
+  value DECIMAL(12, 2),
+  currency TEXT DEFAULT 'USD',
+  
+  -- Pipeline
+  stage deal_stage NOT NULL DEFAULT 'lead',
+  probability INTEGER DEFAULT 0 CHECK (probability >= 0 AND probability <= 100),
+  
+  -- Dates
+  expected_close_date DATE,
+  actual_close_date DATE,
+  
+  -- Assignment
+  assigned_to UUID REFERENCES auth.users(id),
+  
+  -- Metadata
+  custom_fields JSONB DEFAULT '{}'::jsonb,
+  tags TEXT[] DEFAULT '{}',
+  
+  -- Timestamps
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.deals ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Org members can view deals"
+  ON public.deals FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = deals.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- FIX #1: FOR ALL policies need both USING and WITH CHECK for INSERT to work
+CREATE POLICY "Org members can manage deals"
+  ON public.deals FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = deals.organization_id
+        AND user_id = auth.uid()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = deals.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- Indexes
+CREATE INDEX idx_deals_org ON public.deals(organization_id);
+CREATE INDEX idx_deals_contact ON public.deals(contact_id);
+CREATE INDEX idx_deals_stage ON public.deals(stage);
+CREATE INDEX idx_deals_assigned ON public.deals(assigned_to);
+CREATE INDEX idx_deals_close_date ON public.deals(expected_close_date);</code></pre>
+
+      <h3>Migration 9: Tasks</h3>
+      <div class="file-header">supabase/migrations/009_tasks.sql</div>
+      <pre><code class="sql">-- Tasks
+CREATE TABLE public.tasks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  contact_id UUID REFERENCES public.contacts(id) ON DELETE SET NULL,
+  deal_id UUID REFERENCES public.deals(id) ON DELETE SET NULL,
+  
+  -- Task info
+  title TEXT NOT NULL,
+  description TEXT,
+  priority task_priority NOT NULL DEFAULT 'medium',
+  
+  -- Status
+  is_completed BOOLEAN NOT NULL DEFAULT false,
+  completed_at TIMESTAMPTZ,
+  completed_by UUID REFERENCES auth.users(id),
+  
+  -- Dates
+  due_date TIMESTAMPTZ,
+  reminder_at TIMESTAMPTZ,
+  
+  -- Assignment
+  assigned_to UUID REFERENCES auth.users(id),
+  created_by UUID NOT NULL REFERENCES auth.users(id),
+  
+  -- Timestamps
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Org members can view tasks"
+  ON public.tasks FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = tasks.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- FIX #1: FOR ALL policies need both USING and WITH CHECK for INSERT to work
+CREATE POLICY "Org members can manage tasks"
+  ON public.tasks FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = tasks.organization_id
+        AND user_id = auth.uid()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = tasks.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- Indexes
+CREATE INDEX idx_tasks_org ON public.tasks(organization_id);
+CREATE INDEX idx_tasks_contact ON public.tasks(contact_id);
+CREATE INDEX idx_tasks_deal ON public.tasks(deal_id);
+CREATE INDEX idx_tasks_assigned ON public.tasks(assigned_to);
+CREATE INDEX idx_tasks_due ON public.tasks(due_date);
+CREATE INDEX idx_tasks_status ON public.tasks(is_completed);</code></pre>
+
+      <h3>Migration 10: Webhook Logs</h3>
+      <div class="file-header">supabase/migrations/010_webhook_logs.sql</div>
+      <pre><code class="sql">-- Webhook delivery logs for debugging
+CREATE TABLE public.webhook_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+  connection_id UUID REFERENCES public.formsedge_connections(id) ON DELETE SET NULL,
+  
+  -- Event tracking
+  event_id TEXT NOT NULL,              -- FormsEdge event_id for idempotency
+  event_type TEXT NOT NULL,
+  
+  -- Payload and result
+  payload JSONB NOT NULL,
+  processing_result JSONB DEFAULT '{}'::jsonb,
+  
+  -- Status
+  status TEXT NOT NULL DEFAULT 'received', -- received, processed, failed, duplicate
+  error_message TEXT,
+  
+  -- Contact created/updated
+  contact_id UUID REFERENCES public.contacts(id) ON DELETE SET NULL,
+  
+  -- Timestamps
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  processed_at TIMESTAMPTZ,
+  
+  -- Prevent duplicate processing
+  UNIQUE(organization_id, event_id)
+);
+
+-- Enable RLS
+ALTER TABLE public.webhook_logs ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY "Org members can view logs"
+  ON public.webhook_logs FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.organization_members
+      WHERE organization_id = webhook_logs.organization_id
+        AND user_id = auth.uid()
+    )
+  );
+
+-- Indexes
+CREATE INDEX idx_webhook_logs_org ON public.webhook_logs(organization_id);
+CREATE INDEX idx_webhook_logs_event ON public.webhook_logs(event_id);
+CREATE INDEX idx_webhook_logs_status ON public.webhook_logs(status);
+CREATE INDEX idx_webhook_logs_received ON public.webhook_logs(received_at DESC);
+
+-- Auto-cleanup old logs (optional, via scheduled function)
+-- Keep logs for 30 days</code></pre>
+
+      <h3>Migration 11: Updated_at Triggers</h3>
+      <div class="file-header">supabase/migrations/011_updated_at_triggers.sql</div>
+      <pre><code class="sql">-- Generic updated_at trigger function
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+-- Apply to all relevant tables
+CREATE TRIGGER update_organizations_updated_at
+  BEFORE UPDATE ON public.organizations
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_profiles_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_connections_updated_at
+  BEFORE UPDATE ON public.formsedge_connections
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_contacts_updated_at
+  BEFORE UPDATE ON public.contacts
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_deals_updated_at
+  BEFORE UPDATE ON public.deals
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_tasks_updated_at
+  BEFORE UPDATE ON public.tasks
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();</code></pre>
+
+    </section>
+
+    <!-- SECTION 4: EDGE FUNCTIONS -->
+    <section id="edge-functions">
+      <h2>4. Edge Functions (Complete Code)</h2>
+
+      <h3>4.1 Webhook Receiver (Critical)</h3>
+      <p>This is the most important edge function - receives webhooks from FormsEdge and creates contacts.</p>
+      
+      <div class="file-header">supabase/functions/crm-webhook-receiver/index.ts</div>
+      <pre><code class="ts">import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-formsedge-signature",
+};
+
+// Verify HMAC-SHA256 signature
+async function verifySignature(
+  secret: string,
+  payload: string,
+  signature: string
+): Promise&lt;boolean&gt; {
+  try {
+    if (!signature.startsWith("sha256=")) {
+      console.error("Invalid signature format");
+      return false;
+    }
+    
+    const expectedHash = signature.slice(7); // Remove "sha256=" prefix
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(secret);
+    const messageData = encoder.encode(payload);
+
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      keyData,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+
+    const signatureBuffer = await crypto.subtle.sign("HMAC", cryptoKey, messageData);
+    const hashArray = Array.from(new Uint8Array(signatureBuffer));
+    const computedHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+
+    return computedHash === expectedHash;
+  } catch (error) {
+    console.error("Signature verification error:", error);
+    return false;
+  }
+}
+
+// Extract email from form answers
+function extractEmailFromAnswers(answers: any[]): string | null {
+  // Priority: explicit email field type, then field labeled "email"
+  const emailField = answers.find(
+    (a) => a.field?.type === "email" || a.type === "email"
+  );
+  if (emailField?.value) {
+    return String(emailField.value).toLowerCase().trim();
+  }
+
+  // Fallback: look for field with "email" in label
+  const labelMatch = answers.find((a) =>
+    a.field?.label?.toLowerCase().includes("email")
+  );
+  if (labelMatch?.value && typeof labelMatch.value === "string") {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRegex.test(labelMatch.value)) {
+      return labelMatch.value.toLowerCase().trim();
+    }
+  }
+
+  return null;
+}
+
+// Extract name from form answers
+function extractNameFromAnswers(answers: any[]): { firstName?: string; lastName?: string } {
+  const result: { firstName?: string; lastName?: string } = {};
+
+  // Look for explicit name fields
+  for (const answer of answers) {
+    const label = answer.field?.label?.toLowerCase() || "";
+    const value = answer.value;
+
+    if (!value || typeof value !== "string") continue;
+
+    if (label.includes("first name") || label === "first") {
+      result.firstName = value.trim();
+    } else if (label.includes("last name") || label === "last") {
+      result.lastName = value.trim();
+    } else if (label === "name" || label === "full name") {
+      // Split full name
+      const parts = value.trim().split(/\s+/);
+      result.firstName = parts[0];
+      if (parts.length > 1) {
+        result.lastName = parts.slice(1).join(" ");
+      }
+    }
+  }
+
+  return result;
+}
+
+// Extract phone from form answers
+function extractPhoneFromAnswers(answers: any[]): string | null {
+  const phoneField = answers.find(
+    (a) =>
+      a.field?.type === "phone" ||
+      a.type === "phone" ||
+      a.field?.label?.toLowerCase().includes("phone")
+  );
+  return phoneField?.value ? String(phoneField.value).trim() : null;
+}
+
+// Extract company from form answers
+function extractCompanyFromAnswers(answers: any[]): string | null {
+  const companyField = answers.find((a) =>
+    a.field?.label?.toLowerCase().includes("company") ||
+    a.field?.label?.toLowerCase().includes("organization") ||
+    a.field?.label?.toLowerCase().includes("business")
+  );
+  return companyField?.value ? String(companyField.value).trim() : null;
+}
+
+// FIX #4: UUID validation helper
+function isValidUUID(str: string): boolean {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(str);
+}
+
+serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  try {
+    // Get organization ID from URL path
+    const url = new URL(req.url);
+    const pathParts = url.pathname.split("/");
+    const orgId = pathParts[pathParts.length - 1];
+
+    // FIX #4: Validate orgId is a valid UUID
+    if (!orgId || orgId === "crm-webhook-receiver" || !isValidUUID(orgId)) {
+      return new Response(
+        JSON.stringify({ 
+          error: "Valid organization UUID required in URL path",
+          received: orgId || "(empty)"
+        }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get signature header
+    const signature = req.headers.get("x-formsedge-signature");
+    if (!signature) {
+      console.error("Missing signature header");
+      return new Response(
+        JSON.stringify({ error: "Missing X-FormsEdge-Signature header" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Get raw body for signature verification
+    const rawBody = await req.text();
+    let payload: any;
+    
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    console.log("Received webhook:", {
+      orgId,
+      eventId: payload.event_id,
+      eventType: payload.event_type,
+      formId: payload.form_response?.form_id,
+    });
+
+    // Initialize Supabase client with service role for RLS bypass
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Find matching connection and verify organization exists
+    const { data: connection, error: connError } = await supabase
+      .from("formsedge_connections")
+      .select("*")
+      .eq("organization_id", orgId)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (connError) {
+      console.error("Connection lookup error:", connError);
+      return new Response(
+        JSON.stringify({ error: "Database error" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (!connection) {
+      console.error("No active connection found for org:", orgId);
+      return new Response(
+        JSON.stringify({ error: "No active FormsEdge connection found" }),
+        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Verify HMAC signature
+    const isValid = await verifySignature(connection.webhook_secret, rawBody, signature);
+    if (!isValid) {
+      console.error("Invalid signature for org:", orgId);
+      return new Response(
+        JSON.stringify({ error: "Invalid signature" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Check for duplicate event (idempotency)
+    const { data: existingLog } = await supabase
+      .from("webhook_logs")
+      .select("id, status")
+      .eq("organization_id", orgId)
+      .eq("event_id", payload.event_id)
+      .maybeSingle();
+
+    if (existingLog) {
+      console.log("Duplicate event detected:", payload.event_id);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "Event already processed",
+          status: existingLog.status,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Create webhook log entry
+    const { data: logEntry, error: logError } = await supabase
+      .from("webhook_logs")
+      .insert({
+        organization_id: orgId,
+        connection_id: connection.id,
+        event_id: payload.event_id,
+        event_type: payload.event_type,
+        payload: payload,
+        status: "received",
+      })
+      .select()
+      .single();
+
+    if (logError) {
+      console.error("Failed to create log entry:", logError);
+      // Continue processing even if logging fails
+    }
+
+    // Extract data from form response
+    const formResponse = payload.form_response;
+    const answers = formResponse?.answers || [];
+
+    // Extract email (required)
+    const email = extractEmailFromAnswers(answers) || formResponse?.respondent_email;
+    
+    if (!email) {
+      console.log("No email found in submission");
+      
+      // Update log status
+      if (logEntry) {
+        await supabase
+          .from("webhook_logs")
+          .update({
+            status: "failed",
+            error_message: "No email found in form submission",
+            processed_at: new Date().toISOString(),
+          })
+          .eq("id", logEntry.id);
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: false,
+          message: "No email found in form submission",
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Extract other fields
+    const { firstName, lastName } = extractNameFromAnswers(answers);
+    const phone = extractPhoneFromAnswers(answers);
+    const company = extractCompanyFromAnswers(answers);
+
+    // Build custom fields from all answers
+    const customFields: Record&lt;string, any&gt; = {};
+    for (const answer of answers) {
+      const fieldLabel = answer.field?.label || answer.field?.id || "unknown";
+      customFields[fieldLabel] = answer.value;
+    }
+
+    // FIX #2: Check if contact exists BEFORE upsert to reliably detect new vs updated
+    const { data: existingContact } = await supabase
+      .from("contacts")
+      .select("id")
+      .eq("organization_id", orgId)
+      .eq("email", email)
+      .maybeSingle();
+    
+    const isNewContact = !existingContact;
+
+    // Upsert contact (create or update)
+    const { data: contact, error: contactError } = await supabase
+      .from("contacts")
+      .upsert(
+        {
+          organization_id: orgId,
+          email: email,
+          first_name: firstName || null,
+          last_name: lastName || null,
+          phone: phone || null,
+          company: company || null,
+          source: "formsedge_webhook",
+          source_id: formResponse?.form_id,
+          source_details: {
+            form_title: formResponse?.form_title,
+            response_id: formResponse?.id,
+            submitted_at: formResponse?.submitted_at,
+            url_params: formResponse?.url_params,
+          },
+          custom_fields: customFields,
+          // Note: updated_at handled by trigger, don't set explicitly
+        },
+        {
+          onConflict: "organization_id,email",
+          ignoreDuplicates: false,
+        }
+      )
+      .select()
+      .single();
+
+    if (contactError) {
+      console.error("Contact upsert error:", contactError);
+      
+      if (logEntry) {
+        await supabase
+          .from("webhook_logs")
+          .update({
+            status: "failed",
+            error_message: contactError.message,
+            processed_at: new Date().toISOString(),
+          })
+          .eq("id", logEntry.id);
+      }
+
+      return new Response(
+        JSON.stringify({ error: "Failed to create/update contact" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log("Contact upserted:", contact.id, isNewContact ? "(NEW)" : "(UPDATED)");
+
+    // Create activity record
+    const { error: activityError } = await supabase
+      .from("contact_activities")
+      .insert({
+        contact_id: contact.id,
+        organization_id: orgId,
+        activity_type: "form_submission",
+        title: `Form submitted: ${formResponse?.form_title || "Unknown form"}`,
+        description: `Response submitted at ${formResponse?.submitted_at || "unknown time"}`,
+        metadata: {
+          form_id: formResponse?.form_id,
+          form_title: formResponse?.form_title,
+          response_id: formResponse?.id,
+          completion_time: formResponse?.metadata?.completion_time_label,
+          url_params: formResponse?.url_params,
+          answers: answers.map((a: any) => ({
+            field: a.field?.label,
+            value: a.value,
+          })),
+        },
+      });
+
+    if (activityError) {
+      console.error("Activity creation error:", activityError);
+      // Non-fatal, continue
+    }
+
+    // Update log with success - FIX #2: Use reliable is_new detection
+    if (logEntry) {
+      await supabase
+        .from("webhook_logs")
+        .update({
+          status: "processed",
+          contact_id: contact.id,
+          processing_result: {
+            contact_id: contact.id,
+            contact_email: contact.email,
+            is_new: isNewContact,  // FIX #2: Reliable detection
+          },
+          processed_at: new Date().toISOString(),
+        })
+        .eq("id", logEntry.id);
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        contact_id: contact.id,
+        email: contact.email,
+        is_new: isNewContact,  // FIX #2: Return reliable status
+        message: isNewContact ? "Contact created successfully" : "Contact updated successfully",
+      }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Webhook processing error:", error);
+    return new Response(
+      JSON.stringify({ error: "Internal server error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});</code></pre>
+
+      <h3>4.2 Config.toml Entry</h3>
+      <div class="file-header">supabase/config.toml (add to functions section)</div>
+      <pre><code class="ts">[functions.crm-webhook-receiver]
+verify_jwt = false  # Public endpoint - authentication via HMAC signature</code></pre>
+
+      <h3>4.3 Generate Webhook Secret Function</h3>
+      <div class="file-header">supabase/functions/generate-webhook-secret/index.ts</div>
+      <pre><code class="ts">import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    // Verify user is authenticated
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Missing authorization header" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const { organizationId, connectionName } = await req.json();
+    
+    if (!organizationId) {
+      return new Response(
+        JSON.stringify({ error: "Organization ID required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Generate cryptographically secure secret
+    const secretBytes = new Uint8Array(32);
+    crypto.getRandomValues(secretBytes);
+    const webhookSecret = Array.from(secretBytes)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    // Build webhook URL
+    const webhookUrl = `${supabaseUrl}/functions/v1/crm-webhook-receiver/${organizationId}`;
+
+    // Create or update connection
+    const serviceClient = createClient(
+      supabaseUrl,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { data: connection, error: connError } = await serviceClient
+      .from("formsedge_connections")
+      .upsert({
+        organization_id: organizationId,
+        connection_name: connectionName || "FormsEdge Connection",
+        webhook_secret: webhookSecret,
+        is_active: true,
+      })
+      .select()
+      .single();
+
+    if (connError) {
+      console.error("Connection creation error:", connError);
+      return new Response(
+        JSON.stringify({ error: "Failed to create connection" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        connection_id: connection.id,
+        webhook_url: webhookUrl,
+        webhook_secret: webhookSecret,
+        instructions: [
+          "1. Go to FormsEdge Form Settings > Integrations",
+          "2. Add a new Webhook integration",
+          "3. Paste the Webhook URL",
+          "4. Paste the Webhook Secret for signature verification",
+          "5. Save and test the integration",
+        ],
+      }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error) {
+    console.error("Error:", error);
+    return new Response(
+      JSON.stringify({ error: "Internal server error" }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});</code></pre>
+    </section>
+
+    <!-- SECTION 5: COMPONENTS -->
+    <section id="components">
+      <h2>5. React Components (Templates)</h2>
+
+      <h3>5.1 FormsEdge Connection Setup</h3>
+      <div class="file-header">src/components/integrations/FormsEdgeConnectionSetup.tsx</div>
+      <pre><code class="ts">import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Copy, Check, ExternalLink, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface Props {
+  organizationId: string;
+}
+
+export function FormsEdgeConnectionSetup({ organizationId }: Props) {
+  const [loading, setLoading] = useState(false);
+  const [connectionData, setConnectionData] = useState&lt;{
+    webhook_url: string;
+    webhook_secret: string;
+    instructions: string[];
+  } | null&gt;(null);
+  const [copied, setCopied] = useState&lt;string | null&gt;(null);
+
+  const generateConnection = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-webhook-secret", {
+        body: { organizationId },
+      });
+
+      if (error) throw error;
+      setConnectionData(data);
+      toast.success("Connection created successfully!");
+    } catch (error) {
+      console.error("Error generating connection:", error);
+      toast.error("Failed to generate connection");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyToClipboard = async (text: string, label: string) => {
+    await navigator.clipboard.writeText(text);
+    setCopied(label);
+    toast.success(`${label} copied to clipboard`);
+    setTimeout(() => setCopied(null), 2000);
+  };
+
+  return (
+    &lt;Card&gt;
+      &lt;CardHeader&gt;
+        &lt;CardTitle className="flex items-center gap-2"&gt;
+          &lt;ExternalLink className="h-5 w-5" /&gt;
+          FormsEdge Integration
+        &lt;/CardTitle&gt;
+        &lt;CardDescription&gt;
+          Connect your FormsEdge forms to automatically create contacts from submissions
+        &lt;/CardDescription&gt;
+      &lt;/CardHeader&gt;
+      &lt;CardContent className="space-y-4"&gt;
+        {!connectionData ? (
+          &lt;Button onClick={generateConnection} disabled={loading}&gt;
+            {loading && &lt;Loader2 className="h-4 w-4 mr-2 animate-spin" /&gt;}
+            Generate Webhook Credentials
+          &lt;/Button&gt;
+        ) : (
+          &lt;div className="space-y-4"&gt;
+            &lt;div className="space-y-2"&gt;
+              &lt;Label&gt;Webhook URL&lt;/Label&gt;
+              &lt;div className="flex gap-2"&gt;
+                &lt;Input value={connectionData.webhook_url} readOnly className="font-mono text-sm" /&gt;
+                &lt;Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => copyToClipboard(connectionData.webhook_url, "URL")}
+                &gt;
+                  {copied === "URL" ? &lt;Check className="h-4 w-4" /&gt; : &lt;Copy className="h-4 w-4" /&gt;}
+                &lt;/Button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div className="space-y-2"&gt;
+              &lt;Label&gt;Webhook Secret&lt;/Label&gt;
+              &lt;div className="flex gap-2"&gt;
+                &lt;Input
+                  value={connectionData.webhook_secret}
+                  readOnly
+                  type="password"
+                  className="font-mono text-sm"
+                /&gt;
+                &lt;Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => copyToClipboard(connectionData.webhook_secret, "Secret")}
+                &gt;
+                  {copied === "Secret" ? &lt;Check className="h-4 w-4" /&gt; : &lt;Copy className="h-4 w-4" /&gt;}
+                &lt;/Button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            &lt;div className="bg-muted p-4 rounded-lg"&gt;
+              &lt;h4 className="font-semibold mb-2"&gt;Setup Instructions&lt;/h4&gt;
+              &lt;ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground"&gt;
+                {connectionData.instructions.map((instruction, i) => (
+                  &lt;li key={i}&gt;{instruction}&lt;/li&gt;
+                ))}
+              &lt;/ol&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/CardContent&gt;
+    &lt;/Card&gt;
+  );
+}</code></pre>
+
+      <h3>5.2 Contact List Component</h3>
+      <div class="file-header">src/components/contacts/ContactList.tsx</div>
+      <pre><code class="ts">import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Search, Plus, Filter } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface Props {
+  organizationId: string;
+  onContactSelect: (contactId: string) => void;
+  onCreateContact: () => void;
+}
+
+export function ContactList({ organizationId, onContactSelect, onCreateContact }: Props) {
+  const [search, setSearch] = useState("");
+  const [sourceFilter, setSourceFilter] = useState&lt;string | null&gt;(null);
+
+  const { data: contacts, isLoading } = useQuery({
+    queryKey: ["contacts", organizationId, search, sourceFilter],
+    queryFn: async () => {
+      let query = supabase
+        .from("contacts")
+        .select("*")
+        .eq("organization_id", organizationId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (search) {
+        query = query.or(
+          `email.ilike.%${search}%,first_name.ilike.%${search}%,last_name.ilike.%${search}%,company.ilike.%${search}%`
+        );
+      }
+
+      if (sourceFilter) {
+        query = query.eq("source", sourceFilter);
+      }
+
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const getInitials = (contact: any) => {
+    const first = contact.first_name?.[0] || "";
+    const last = contact.last_name?.[0] || "";
+    return (first + last).toUpperCase() || contact.email[0].toUpperCase();
+  };
+
+  const getSourceBadge = (source: string) => {
+    const colors: Record&lt;string, string&gt; = {
+      formsedge_webhook: "bg-purple-500/20 text-purple-400",
+      manual: "bg-blue-500/20 text-blue-400",
+      import: "bg-green-500/20 text-green-400",
+      api: "bg-orange-500/20 text-orange-400",
+    };
+    return colors[source] || "bg-gray-500/20 text-gray-400";
+  };
+
+  return (
+    &lt;div className="flex flex-col h-full"&gt;
+      {/* Header */}
+      &lt;div className="p-4 border-b space-y-4"&gt;
+        &lt;div className="flex items-center justify-between"&gt;
+          &lt;h2 className="text-xl font-semibold"&gt;Contacts&lt;/h2&gt;
+          &lt;Button onClick={onCreateContact} size="sm"&gt;
+            &lt;Plus className="h-4 w-4 mr-2" /&gt;
+            Add Contact
+          &lt;/Button&gt;
+        &lt;/div&gt;
+        
+        &lt;div className="flex gap-2"&gt;
+          &lt;div className="relative flex-1"&gt;
+            &lt;Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /&gt;
+            &lt;Input
+              placeholder="Search contacts..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            /&gt;
+          &lt;/div&gt;
+          &lt;Button variant="outline" size="icon"&gt;
+            &lt;Filter className="h-4 w-4" /&gt;
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      {/* Contact List */}
+      &lt;div className="flex-1 overflow-auto"&gt;
+        {isLoading ? (
+          &lt;div className="p-4 text-center text-muted-foreground"&gt;Loading...&lt;/div&gt;
+        ) : contacts?.length === 0 ? (
+          &lt;div className="p-8 text-center text-muted-foreground"&gt;
+            &lt;p&gt;No contacts found&lt;/p&gt;
+            &lt;p className="text-sm mt-1"&gt;
+              Contacts will appear here when form submissions are received
+            &lt;/p&gt;
+          &lt;/div&gt;
+        ) : (
+          &lt;div className="divide-y"&gt;
+            {contacts?.map((contact) => (
+              &lt;div
+                key={contact.id}
+                onClick={() => onContactSelect(contact.id)}
+                className="p-4 hover:bg-accent/50 cursor-pointer transition-colors"
+              &gt;
+                &lt;div className="flex items-start gap-3"&gt;
+                  &lt;Avatar&gt;
+                    &lt;AvatarFallback&gt;{getInitials(contact)}&lt;/AvatarFallback&gt;
+                  &lt;/Avatar&gt;
+                  
+                  &lt;div className="flex-1 min-w-0"&gt;
+                    &lt;div className="flex items-center gap-2"&gt;
+                      &lt;span className="font-medium truncate"&gt;
+                        {contact.first_name || contact.last_name
+                          ? `${contact.first_name || ""} ${contact.last_name || ""}`.trim()
+                          : contact.email}
+                      &lt;/span&gt;
+                      &lt;Badge variant="secondary" className={getSourceBadge(contact.source)}&gt;
+                        {contact.source === "formsedge_webhook" ? "Form" : contact.source}
+                      &lt;/Badge&gt;
+                    &lt;/div&gt;
+                    
+                    &lt;p className="text-sm text-muted-foreground truncate"&gt;
+                      {contact.email}
+                    &lt;/p&gt;
+                    
+                    {contact.company && (
+                      &lt;p className="text-sm text-muted-foreground truncate"&gt;
+                        {contact.company}
+                      &lt;/p&gt;
+                    )}
+                    
+                    &lt;p className="text-xs text-muted-foreground mt-1"&gt;
+                      Added {formatDistanceToNow(new Date(contact.created_at), { addSuffix: true })}
+                    &lt;/p&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            ))}
+          &lt;/div&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+      <h3>5.3 Contact Activity Timeline</h3>
+      <div class="file-header">src/components/contacts/ContactActivityTimeline.tsx</div>
+      <pre><code class="ts">import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { formatDistanceToNow } from "date-fns";
+import {
+  FileText,
+  Mail,
+  Phone,
+  Calendar,
+  StickyNote,
+  DollarSign,
+  CheckCircle,
+  Circle,
+} from "lucide-react";
+
+interface Props {
+  contactId: string;
+}
+
+const activityIcons: Record&lt;string, React.ComponentType&lt;any&gt;&gt; = {
+  form_submission: FileText,
+  email_sent: Mail,
+  email_received: Mail,
+  call: Phone,
+  meeting: Calendar,
+  note: StickyNote,
+  deal_created: DollarSign,
+  deal_updated: DollarSign,
+  deal_won: CheckCircle,
+  deal_lost: Circle,
+  task_completed: CheckCircle,
+};
+
+const activityColors: Record&lt;string, string&gt; = {
+  form_submission: "text-purple-400 bg-purple-400/20",
+  email_sent: "text-blue-400 bg-blue-400/20",
+  email_received: "text-blue-400 bg-blue-400/20",
+  call: "text-green-400 bg-green-400/20",
+  meeting: "text-orange-400 bg-orange-400/20",
+  note: "text-yellow-400 bg-yellow-400/20",
+  deal_created: "text-cyan-400 bg-cyan-400/20",
+  deal_won: "text-green-400 bg-green-400/20",
+  deal_lost: "text-red-400 bg-red-400/20",
+  task_completed: "text-green-400 bg-green-400/20",
+};
+
+export function ContactActivityTimeline({ contactId }: Props) {
+  const { data: activities, isLoading } = useQuery({
+    queryKey: ["contact-activities", contactId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("contact_activities")
+        .select("*")
+        .eq("contact_id", contactId)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (isLoading) {
+    return &lt;div className="p-4 text-muted-foreground"&gt;Loading activities...&lt;/div&gt;;
+  }
+
+  if (!activities?.length) {
+    return (
+      &lt;div className="p-8 text-center text-muted-foreground"&gt;
+        &lt;p&gt;No activity yet&lt;/p&gt;
+        &lt;p className="text-sm mt-1"&gt;
+          Activities will appear here as interactions occur
+        &lt;/p&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  return (
+    &lt;div className="space-y-4 p-4"&gt;
+      &lt;h3 className="font-semibold"&gt;Activity Timeline&lt;/h3&gt;
+      
+      &lt;div className="relative"&gt;
+        {/* Timeline line */}
+        &lt;div className="absolute left-5 top-0 bottom-0 w-px bg-border" /&gt;
+        
+        &lt;div className="space-y-4"&gt;
+          {activities.map((activity) => {
+            const Icon = activityIcons[activity.activity_type] || Circle;
+            const colorClass = activityColors[activity.activity_type] || "text-gray-400 bg-gray-400/20";
+            
+            return (
+              &lt;div key={activity.id} className="relative flex gap-4"&gt;
+                {/* Icon */}
+                &lt;div className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full ${colorClass}`}&gt;
+                  &lt;Icon className="h-5 w-5" /&gt;
+                &lt;/div&gt;
+                
+                {/* Content */}
+                &lt;div className="flex-1 pt-1.5"&gt;
+                  &lt;p className="font-medium"&gt;{activity.title}&lt;/p&gt;
+                  {activity.description && (
+                    &lt;p className="text-sm text-muted-foreground mt-0.5"&gt;
+                      {activity.description}
+                    &lt;/p&gt;
+                  )}
+                  
+                  {/* Form submission details */}
+                  {activity.activity_type === "form_submission" && activity.metadata?.answers && (
+                    &lt;div className="mt-2 p-3 bg-muted rounded-lg text-sm"&gt;
+                      {activity.metadata.answers.slice(0, 5).map((answer: any, i: number) => (
+                        &lt;div key={i} className="flex justify-between py-1"&gt;
+                          &lt;span className="text-muted-foreground"&gt;{answer.field}:&lt;/span&gt;
+                          &lt;span className="font-medium"&gt;
+                            {typeof answer.value === "object"
+                              ? JSON.stringify(answer.value)
+                              : String(answer.value)}
+                          &lt;/span&gt;
+                        &lt;/div&gt;
+                      ))}
+                      {activity.metadata.answers.length &gt; 5 && (
+                        &lt;p className="text-muted-foreground pt-1"&gt;
+                          +{activity.metadata.answers.length - 5} more fields
+                        &lt;/p&gt;
+                      )}
+                    &lt;/div&gt;
+                  )}
+                  
+                  &lt;p className="text-xs text-muted-foreground mt-2"&gt;
+                    {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
+                  &lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            );
+          })}
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+      <h3>5.4 Dashboard Stats</h3>
+      <div class="file-header">src/components/dashboard/DashboardStats.tsx</div>
+      <pre><code class="ts">import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, FileText, DollarSign, CheckSquare } from "lucide-react";
+
+interface Props {
+  organizationId: string;
+}
+
+export function DashboardStats({ organizationId }: Props) {
+  const { data: stats } = useQuery({
+    queryKey: ["dashboard-stats", organizationId],
+    queryFn: async () => {
+      const [contactsResult, activitiesResult, dealsResult, tasksResult] = await Promise.all([
+        supabase
+          .from("contacts")
+          .select("id", { count: "exact", head: true })
+          .eq("organization_id", organizationId),
+        supabase
+          .from("contact_activities")
+          .select("id", { count: "exact", head: true })
+          .eq("organization_id", organizationId)
+          .eq("activity_type", "form_submission"),
+        supabase
+          .from("deals")
+          .select("value")
+          .eq("organization_id", organizationId)
+          .not("stage", "in", '("won","lost")'),
+        supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .eq("organization_id", organizationId)
+          .eq("is_completed", false),
+      ]);
+
+      const totalDealValue = dealsResult.data?.reduce(
+        (sum, d) => sum + (Number(d.value) || 0),
+        0
+      ) || 0;
+
+      return {
+        totalContacts: contactsResult.count || 0,
+        formSubmissions: activitiesResult.count || 0,
+        pipelineValue: totalDealValue,
+        pendingTasks: tasksResult.count || 0,
+      };
+    },
+  });
+
+  const statCards = [
+    {
+      title: "Total Contacts",
+      value: stats?.totalContacts || 0,
+      icon: Users,
+      color: "text-blue-400",
+    },
+    {
+      title: "Form Submissions",
+      value: stats?.formSubmissions || 0,
+      icon: FileText,
+      color: "text-purple-400",
+    },
+    {
+      title: "Pipeline Value",
+      value: `$${(stats?.pipelineValue || 0).toLocaleString()}`,
+      icon: DollarSign,
+      color: "text-green-400",
+    },
+    {
+      title: "Pending Tasks",
+      value: stats?.pendingTasks || 0,
+      icon: CheckSquare,
+      color: "text-orange-400",
+    },
+  ];
+
+  return (
+    &lt;div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"&gt;
+      {statCards.map((stat) => (
+        &lt;Card key={stat.title}&gt;
+          &lt;CardHeader className="flex flex-row items-center justify-between pb-2"&gt;
+            &lt;CardTitle className="text-sm font-medium text-muted-foreground"&gt;
+              {stat.title}
+            &lt;/CardTitle&gt;
+            &lt;stat.icon className={`h-4 w-4 ${stat.color}`} /&gt;
+          &lt;/CardHeader&gt;
+          &lt;CardContent&gt;
+            &lt;div className="text-2xl font-bold"&gt;{stat.value}&lt;/div&gt;
+          &lt;/CardContent&gt;
+        &lt;/Card&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+      <h3>5.5 Contact Detail (Missing Component - Added per Review)</h3>
+      <div class="file-header">src/components/contacts/ContactDetail.tsx</div>
+      <pre><code class="ts">import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ContactActivityTimeline } from "./ContactActivityTimeline";
+import { 
+  Mail, Phone, Building, Globe, MapPin, Edit, Trash2, 
+  ArrowLeft, Plus, Tag
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface Props {
+  contactId: string;
+  onBack: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+export function ContactDetail({ contactId, onBack, onEdit, onDelete }: Props) {
+  const { data: contact, isLoading } = useQuery({
+    queryKey: ["contact", contactId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("contacts")
+        .select("*")
+        .eq("id", contactId)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (isLoading) {
+    return &lt;div className="p-8 text-center"&gt;Loading...&lt;/div&gt;;
+  }
+
+  if (!contact) {
+    return &lt;div className="p-8 text-center"&gt;Contact not found&lt;/div&gt;;
+  }
+
+  const getInitials = () => {
+    const first = contact.first_name?.[0] || "";
+    const last = contact.last_name?.[0] || "";
+    return (first + last).toUpperCase() || contact.email[0].toUpperCase();
+  };
+
+  return (
+    &lt;div className="flex flex-col h-full"&gt;
+      {/* Header */}
+      &lt;div className="p-4 border-b flex items-center justify-between"&gt;
+        &lt;Button variant="ghost" onClick={onBack}&gt;
+          &lt;ArrowLeft className="h-4 w-4 mr-2" /&gt;
+          Back
+        &lt;/Button&gt;
+        &lt;div className="flex gap-2"&gt;
+          &lt;Button variant="outline" onClick={onEdit}&gt;
+            &lt;Edit className="h-4 w-4 mr-2" /&gt;
+            Edit
+          &lt;/Button&gt;
+          &lt;Button variant="destructive" onClick={onDelete}&gt;
+            &lt;Trash2 className="h-4 w-4 mr-2" /&gt;
+            Delete
+          &lt;/Button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      {/* Contact Info */}
+      &lt;div className="p-6 border-b"&gt;
+        &lt;div className="flex gap-4"&gt;
+          &lt;Avatar className="h-16 w-16"&gt;
+            &lt;AvatarFallback className="text-xl"&gt;{getInitials()}&lt;/AvatarFallback&gt;
+          &lt;/Avatar&gt;
+          &lt;div&gt;
+            &lt;h2 className="text-2xl font-bold"&gt;
+              {contact.first_name || contact.last_name
+                ? `${contact.first_name || ""} ${contact.last_name || ""}`.trim()
+                : contact.email}
+            &lt;/h2&gt;
+            &lt;p className="text-muted-foreground"&gt;{contact.job_title}&lt;/p&gt;
+            &lt;p className="text-sm text-muted-foreground mt-1"&gt;
+              Added {formatDistanceToNow(new Date(contact.created_at), { addSuffix: true })}
+            &lt;/p&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        {/* Contact fields */}
+        &lt;div className="grid grid-cols-2 gap-4 mt-6"&gt;
+          &lt;div className="flex items-center gap-2"&gt;
+            &lt;Mail className="h-4 w-4 text-muted-foreground" /&gt;
+            &lt;a href={`mailto:${contact.email}`} className="text-primary hover:underline"&gt;
+              {contact.email}
+            &lt;/a&gt;
+          &lt;/div&gt;
+          {contact.phone && (
+            &lt;div className="flex items-center gap-2"&gt;
+              &lt;Phone className="h-4 w-4 text-muted-foreground" /&gt;
+              &lt;a href={`tel:${contact.phone}`} className="hover:underline"&gt;
+                {contact.phone}
+              &lt;/a&gt;
+            &lt;/div&gt;
+          )}
+          {contact.company && (
+            &lt;div className="flex items-center gap-2"&gt;
+              &lt;Building className="h-4 w-4 text-muted-foreground" /&gt;
+              &lt;span&gt;{contact.company}&lt;/span&gt;
+            &lt;/div&gt;
+          )}
+          {contact.website && (
+            &lt;div className="flex items-center gap-2"&gt;
+              &lt;Globe className="h-4 w-4 text-muted-foreground" /&gt;
+              &lt;a href={contact.website} target="_blank" className="text-primary hover:underline"&gt;
+                {contact.website}
+              &lt;/a&gt;
+            &lt;/div&gt;
+          )}
+        &lt;/div&gt;
+
+        {/* Tags */}
+        {contact.tags?.length &gt; 0 && (
+          &lt;div className="flex items-center gap-2 mt-4"&gt;
+            &lt;Tag className="h-4 w-4 text-muted-foreground" /&gt;
+            {contact.tags.map((tag: string) => (
+              &lt;Badge key={tag} variant="secondary"&gt;{tag}&lt;/Badge&gt;
+            ))}
+          &lt;/div&gt;
+        )}
+      &lt;/div&gt;
+
+      {/* Tabs */}
+      &lt;Tabs defaultValue="activity" className="flex-1"&gt;
+        &lt;TabsList className="mx-4 mt-4"&gt;
+          &lt;TabsTrigger value="activity"&gt;Activity&lt;/TabsTrigger&gt;
+          &lt;TabsTrigger value="deals"&gt;Deals&lt;/TabsTrigger&gt;
+          &lt;TabsTrigger value="tasks"&gt;Tasks&lt;/TabsTrigger&gt;
+          &lt;TabsTrigger value="custom"&gt;Custom Fields&lt;/TabsTrigger&gt;
+        &lt;/TabsList&gt;
+        
+        &lt;TabsContent value="activity" className="flex-1 overflow-auto"&gt;
+          &lt;ContactActivityTimeline contactId={contactId} /&gt;
+        &lt;/TabsContent&gt;
+        
+        &lt;TabsContent value="deals"&gt;
+          &lt;div className="p-4"&gt;
+            &lt;Button size="sm"&gt;
+              &lt;Plus className="h-4 w-4 mr-2" /&gt;
+              Add Deal
+            &lt;/Button&gt;
+            {/* Deal list would go here */}
+          &lt;/div&gt;
+        &lt;/TabsContent&gt;
+        
+        &lt;TabsContent value="tasks"&gt;
+          &lt;div className="p-4"&gt;
+            &lt;Button size="sm"&gt;
+              &lt;Plus className="h-4 w-4 mr-2" /&gt;
+              Add Task
+            &lt;/Button&gt;
+            {/* Task list would go here */}
+          &lt;/div&gt;
+        &lt;/TabsContent&gt;
+        
+        &lt;TabsContent value="custom"&gt;
+          &lt;div className="p-4"&gt;
+            {Object.entries(contact.custom_fields || {}).map(([key, value]) => (
+              &lt;div key={key} className="flex justify-between py-2 border-b"&gt;
+                &lt;span className="text-muted-foreground"&gt;{key}&lt;/span&gt;
+                &lt;span className="font-medium"&gt;{String(value)}&lt;/span&gt;
+              &lt;/div&gt;
+            ))}
+          &lt;/div&gt;
+        &lt;/TabsContent&gt;
+      &lt;/Tabs&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+      <h3>5.6 Deal Kanban Board (Missing Component - Added per Review)</h3>
+      <div class="file-header">src/components/deals/DealKanbanBoard.tsx</div>
+      <pre><code class="ts">import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Plus, DollarSign } from "lucide-react";
+import { toast } from "sonner";
+
+interface Props {
+  organizationId: string;
+  onCreateDeal: () => void;
+  onDealClick: (dealId: string) => void;
+}
+
+const stages = [
+  { id: "lead", label: "Lead", color: "bg-gray-500" },
+  { id: "qualified", label: "Qualified", color: "bg-blue-500" },
+  { id: "proposal", label: "Proposal", color: "bg-purple-500" },
+  { id: "negotiation", label: "Negotiation", color: "bg-orange-500" },
+  { id: "won", label: "Won", color: "bg-green-500" },
+  { id: "lost", label: "Lost", color: "bg-red-500" },
+];
+
+export function DealKanbanBoard({ organizationId, onCreateDeal, onDealClick }: Props) {
+  const queryClient = useQueryClient();
+
+  const { data: deals } = useQuery({
+    queryKey: ["deals", organizationId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("deals")
+        .select("*, contact:contacts(email, first_name, last_name)")
+        .eq("organization_id", organizationId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const updateStage = useMutation({
+    mutationFn: async ({ dealId, stage }: { dealId: string; stage: string }) => {
+      const { error } = await supabase
+        .from("deals")
+        .update({ stage })
+        .eq("id", dealId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["deals", organizationId] });
+      toast.success("Deal stage updated");
+    },
+  });
+
+  const handleDragStart = (e: React.DragEvent, dealId: string) => {
+    e.dataTransfer.setData("dealId", dealId);
+  };
+
+  const handleDrop = (e: React.DragEvent, stage: string) => {
+    e.preventDefault();
+    const dealId = e.dataTransfer.getData("dealId");
+    updateStage.mutate({ dealId, stage });
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const getStageDeals = (stageId: string) => 
+    deals?.filter((d) => d.stage === stageId) || [];
+
+  const getStageValue = (stageId: string) =>
+    getStageDeals(stageId).reduce((sum, d) => sum + (Number(d.value) || 0), 0);
+
+  return (
+    &lt;div className="p-4"&gt;
+      &lt;div className="flex items-center justify-between mb-4"&gt;
+        &lt;h2 className="text-xl font-semibold"&gt;Deal Pipeline&lt;/h2&gt;
+        &lt;Button onClick={onCreateDeal}&gt;
+          &lt;Plus className="h-4 w-4 mr-2" /&gt;
+          Add Deal
+        &lt;/Button&gt;
+      &lt;/div&gt;
+
+      &lt;div className="flex gap-4 overflow-x-auto pb-4"&gt;
+        {stages.map((stage) => (
+          &lt;div
+            key={stage.id}
+            className="flex-shrink-0 w-72"
+            onDrop={(e) => handleDrop(e, stage.id)}
+            onDragOver={handleDragOver}
+          &gt;
+            &lt;div className="bg-muted rounded-lg p-3"&gt;
+              &lt;div className="flex items-center justify-between mb-3"&gt;
+                &lt;div className="flex items-center gap-2"&gt;
+                  &lt;div className={`w-3 h-3 rounded-full ${stage.color}`} /&gt;
+                  &lt;span className="font-medium"&gt;{stage.label}&lt;/span&gt;
+                  &lt;Badge variant="secondary"&gt;{getStageDeals(stage.id).length}&lt;/Badge&gt;
+                &lt;/div&gt;
+                &lt;span className="text-sm text-muted-foreground"&gt;
+                  ${getStageValue(stage.id).toLocaleString()}
+                &lt;/span&gt;
+              &lt;/div&gt;
+
+              &lt;div className="space-y-2 min-h-[200px]"&gt;
+                {getStageDeals(stage.id).map((deal) => (
+                  &lt;Card
+                    key={deal.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, deal.id)}
+                    onClick={() => onDealClick(deal.id)}
+                    className="cursor-pointer hover:border-primary transition-colors"
+                  &gt;
+                    &lt;CardContent className="p-3"&gt;
+                      &lt;p className="font-medium truncate"&gt;{deal.title}&lt;/p&gt;
+                      {deal.contact && (
+                        &lt;p className="text-sm text-muted-foreground truncate"&gt;
+                          {deal.contact.first_name || deal.contact.email}
+                        &lt;/p&gt;
+                      )}
+                      {deal.value && (
+                        &lt;div className="flex items-center gap-1 mt-2 text-green-500"&gt;
+                          &lt;DollarSign className="h-3 w-3" /&gt;
+                          &lt;span className="text-sm font-medium"&gt;
+                            {Number(deal.value).toLocaleString()}
+                          &lt;/span&gt;
+                        &lt;/div&gt;
+                      )}
+                    &lt;/CardContent&gt;
+                  &lt;/Card&gt;
+                ))}
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+      <h3>5.7 Task List (Missing Component - Added per Review)</h3>
+      <div class="file-header">src/components/tasks/TaskList.tsx</div>
+      <pre><code class="ts">import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Calendar, User } from "lucide-react";
+import { formatDistanceToNow, isPast } from "date-fns";
+import { toast } from "sonner";
+
+interface Props {
+  organizationId: string;
+  onCreateTask: () => void;
+  onTaskClick: (taskId: string) => void;
+}
+
+const priorityColors = {
+  low: "bg-gray-500/20 text-gray-400",
+  medium: "bg-blue-500/20 text-blue-400",
+  high: "bg-orange-500/20 text-orange-400",
+  urgent: "bg-red-500/20 text-red-400",
+};
+
+export function TaskList({ organizationId, onCreateTask, onTaskClick }: Props) {
+  const queryClient = useQueryClient();
+
+  const { data: tasks } = useQuery({
+    queryKey: ["tasks", organizationId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tasks")
+        .select("*, contact:contacts(email, first_name, last_name)")
+        .eq("organization_id", organizationId)
+        .order("due_date", { ascending: true, nullsFirst: false })
+        .order("priority", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const toggleComplete = useMutation({
+    mutationFn: async ({ taskId, completed }: { taskId: string; completed: boolean }) => {
+      const { error } = await supabase
+        .from("tasks")
+        .update({
+          is_completed: completed,
+          completed_at: completed ? new Date().toISOString() : null,
+        })
+        .eq("id", taskId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks", organizationId] });
+      toast.success("Task updated");
+    },
+  });
+
+  const pendingTasks = tasks?.filter((t) => !t.is_completed) || [];
+  const completedTasks = tasks?.filter((t) => t.is_completed) || [];
+
+  const renderTask = (task: any) => {
+    const isOverdue = task.due_date && isPast(new Date(task.due_date)) && !task.is_completed;
+
+    return (
+      &lt;div
+        key={task.id}
+        className="flex items-start gap-3 p-3 border rounded-lg hover:bg-accent/50 cursor-pointer"
+        onClick={() => onTaskClick(task.id)}
+      &gt;
+        &lt;Checkbox
+          checked={task.is_completed}
+          onCheckedChange={(checked) => {
+            toggleComplete.mutate({ taskId: task.id, completed: !!checked });
+          }}
+          onClick={(e) => e.stopPropagation()}
+        /&gt;
+        
+        &lt;div className="flex-1 min-w-0"&gt;
+          &lt;p className={`font-medium ${task.is_completed ? "line-through text-muted-foreground" : ""}`}&gt;
+            {task.title}
+          &lt;/p&gt;
+          
+          &lt;div className="flex items-center gap-2 mt-1 flex-wrap"&gt;
+            &lt;Badge variant="secondary" className={priorityColors[task.priority]}&gt;
+              {task.priority}
+            &lt;/Badge&gt;
+            
+            {task.due_date && (
+              &lt;span className={`text-xs flex items-center gap-1 ${isOverdue ? "text-red-500" : "text-muted-foreground"}`}&gt;
+                &lt;Calendar className="h-3 w-3" /&gt;
+                {formatDistanceToNow(new Date(task.due_date), { addSuffix: true })}
+              &lt;/span&gt;
+            )}
+            
+            {task.contact && (
+              &lt;span className="text-xs flex items-center gap-1 text-muted-foreground"&gt;
+                &lt;User className="h-3 w-3" /&gt;
+                {task.contact.first_name || task.contact.email}
+              &lt;/span&gt;
+            )}
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    );
+  };
+
+  return (
+    &lt;div className="p-4"&gt;
+      &lt;div className="flex items-center justify-between mb-4"&gt;
+        &lt;h2 className="text-xl font-semibold"&gt;Tasks&lt;/h2&gt;
+        &lt;Button onClick={onCreateTask}&gt;
+          &lt;Plus className="h-4 w-4 mr-2" /&gt;
+          Add Task
+        &lt;/Button&gt;
+      &lt;/div&gt;
+
+      &lt;div className="space-y-6"&gt;
+        &lt;div&gt;
+          &lt;h3 className="text-sm font-medium text-muted-foreground mb-2"&gt;
+            Pending ({pendingTasks.length})
+          &lt;/h3&gt;
+          &lt;div className="space-y-2"&gt;
+            {pendingTasks.map(renderTask)}
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        {completedTasks.length &gt; 0 && (
+          &lt;div&gt;
+            &lt;h3 className="text-sm font-medium text-muted-foreground mb-2"&gt;
+              Completed ({completedTasks.length})
+            &lt;/h3&gt;
+            &lt;div className="space-y-2"&gt;
+              {completedTasks.slice(0, 5).map(renderTask)}
+            &lt;/div&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+      <h3>5.8 Webhook Logs Viewer (Missing Component - Added per Review)</h3>
+      <div class="file-header">src/components/integrations/WebhookLogsViewer.tsx</div>
+      <pre><code class="ts">import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { CheckCircle, XCircle, Clock, AlertCircle, Eye } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+interface Props {
+  organizationId: string;
+}
+
+const statusConfig = {
+  received: { icon: Clock, color: "text-yellow-500", bg: "bg-yellow-500/20" },
+  processed: { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/20" },
+  failed: { icon: XCircle, color: "text-red-500", bg: "bg-red-500/20" },
+  duplicate: { icon: AlertCircle, color: "text-blue-500", bg: "bg-blue-500/20" },
+};
+
+export function WebhookLogsViewer({ organizationId }: Props) {
+  const { data: logs, isLoading } = useQuery({
+    queryKey: ["webhook-logs", organizationId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("webhook_logs")
+        .select("*")
+        .eq("organization_id", organizationId)
+        .order("received_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (isLoading) {
+    return &lt;div className="p-4"&gt;Loading logs...&lt;/div&gt;;
+  }
+
+  return (
+    &lt;Card&gt;
+      &lt;CardHeader&gt;
+        &lt;CardTitle&gt;Webhook Logs&lt;/CardTitle&gt;
+      &lt;/CardHeader&gt;
+      &lt;CardContent&gt;
+        {logs?.length === 0 ? (
+          &lt;p className="text-muted-foreground text-center py-8"&gt;
+            No webhooks received yet. Form submissions will appear here.
+          &lt;/p&gt;
+        ) : (
+          &lt;div className="space-y-2"&gt;
+            {logs?.map((log) => {
+              const config = statusConfig[log.status] || statusConfig.received;
+              const Icon = config.icon;
+
+              return (
+                &lt;div
+                  key={log.id}
+                  className="flex items-center justify-between p-3 border rounded-lg"
+                &gt;
+                  &lt;div className="flex items-center gap-3"&gt;
+                    &lt;div className={`p-2 rounded-full ${config.bg}`}&gt;
+                      &lt;Icon className={`h-4 w-4 ${config.color}`} /&gt;
+                    &lt;/div&gt;
+                    &lt;div&gt;
+                      &lt;p className="font-medium text-sm"&gt;
+                        {log.payload?.form_response?.form_title || "Form Submission"}
+                      &lt;/p&gt;
+                      &lt;p className="text-xs text-muted-foreground"&gt;
+                        {formatDistanceToNow(new Date(log.received_at), { addSuffix: true })}
+                      &lt;/p&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+
+                  &lt;div className="flex items-center gap-2"&gt;
+                    &lt;Badge variant="secondary" className={config.bg}&gt;
+                      {log.status}
+                    &lt;/Badge&gt;
+                    
+                    &lt;Dialog&gt;
+                      &lt;DialogTrigger asChild&gt;
+                        &lt;Button variant="ghost" size="sm"&gt;
+                          &lt;Eye className="h-4 w-4" /&gt;
+                        &lt;/Button&gt;
+                      &lt;/DialogTrigger&gt;
+                      &lt;DialogContent className="max-w-2xl max-h-[80vh] overflow-auto"&gt;
+                        &lt;DialogHeader&gt;
+                          &lt;DialogTitle&gt;Webhook Details&lt;/DialogTitle&gt;
+                        &lt;/DialogHeader&gt;
+                        &lt;div className="space-y-4"&gt;
+                          &lt;div&gt;
+                            &lt;h4 className="font-medium mb-1"&gt;Event ID&lt;/h4&gt;
+                            &lt;code className="text-xs bg-muted p-2 rounded block"&gt;
+                              {log.event_id}
+                            &lt;/code&gt;
+                          &lt;/div&gt;
+                          {log.error_message && (
+                            &lt;div&gt;
+                              &lt;h4 className="font-medium mb-1 text-red-500"&gt;Error&lt;/h4&gt;
+                              &lt;p className="text-sm text-red-500"&gt;{log.error_message}&lt;/p&gt;
+                            &lt;/div&gt;
+                          )}
+                          &lt;div&gt;
+                            &lt;h4 className="font-medium mb-1"&gt;Payload&lt;/h4&gt;
+                            &lt;pre className="text-xs bg-muted p-4 rounded overflow-auto max-h-64"&gt;
+                              {JSON.stringify(log.payload, null, 2)}
+                            &lt;/pre&gt;
+                          &lt;/div&gt;
+                          {log.processing_result && (
+                            &lt;div&gt;
+                              &lt;h4 className="font-medium mb-1"&gt;Result&lt;/h4&gt;
+                              &lt;pre className="text-xs bg-muted p-4 rounded"&gt;
+                                {JSON.stringify(log.processing_result, null, 2)}
+                              &lt;/pre&gt;
+                            &lt;/div&gt;
+                          )}
+                        &lt;/div&gt;
+                      &lt;/DialogContent&gt;
+                    &lt;/Dialog&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              );
+            })}
+          &lt;/div&gt;
+        )}
+      &lt;/CardContent&gt;
+    &lt;/Card&gt;
+  );
+}</code></pre>
+
+      <h3>5.9 Suggested Routes & Pages (Added per Review)</h3>
+      <div class="card card-success">
+        <h4>V1 Routing Structure</h4>
+        <p>Recommended pages/routes for a complete V1 UX:</p>
+      </div>
+      <div class="file-header">src/App.tsx (Route structure)</div>
+      <pre><code class="ts">// Authentication
+/login              - Login page
+/signup             - Signup page
+/forgot-password    - Password reset
+
+// Onboarding
+/onboarding         - Create first organization
+
+// App (Protected routes with sidebar layout)
+/app/dashboard      - Dashboard with stats
+/app/contacts       - Contact list
+/app/contacts/:id   - Contact detail view
+/app/deals          - Deal pipeline (Kanban)
+/app/tasks          - Task list
+
+// Settings
+/app/settings/org              - Organization settings
+/app/settings/team             - Team member management
+/app/settings/integrations     - All integrations
+/app/settings/integrations/formsedge  - FormsEdge setup
+/app/settings/webhooks/logs    - Webhook logs viewer</code></pre>
+
+      <div class="file-header">src/components/layout/AppSidebar.tsx</div>
+      <pre><code class="ts">import { NavLink } from "react-router-dom";
+import { 
+  LayoutDashboard, Users, DollarSign, CheckSquare, 
+  Settings, Building, UserPlus, Link, ScrollText 
+} from "lucide-react";
+
+const mainNav = [
+  { to: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { to: "/app/contacts", icon: Users, label: "Contacts" },
+  { to: "/app/deals", icon: DollarSign, label: "Deals" },
+  { to: "/app/tasks", icon: CheckSquare, label: "Tasks" },
+];
+
+const settingsNav = [
+  { to: "/app/settings/org", icon: Building, label: "Organization" },
+  { to: "/app/settings/team", icon: UserPlus, label: "Team" },
+  { to: "/app/settings/integrations", icon: Link, label: "Integrations" },
+  { to: "/app/settings/webhooks/logs", icon: ScrollText, label: "Webhook Logs" },
+];
+
+export function AppSidebar() {
+  return (
+    &lt;aside className="w-64 border-r h-screen flex flex-col"&gt;
+      &lt;div className="p-4 border-b"&gt;
+        &lt;h1 className="text-xl font-bold"&gt;CRMsedge&lt;/h1&gt;
+      &lt;/div&gt;
+      
+      &lt;nav className="flex-1 p-4"&gt;
+        &lt;div className="space-y-1"&gt;
+          {mainNav.map((item) => (
+            &lt;NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+                  isActive ? "bg-primary text-primary-foreground" : "hover:bg-accent"
+                }`
+              }
+            &gt;
+              &lt;item.icon className="h-4 w-4" /&gt;
+              {item.label}
+            &lt;/NavLink&gt;
+          ))}
+        &lt;/div&gt;
+
+        &lt;div className="mt-8"&gt;
+          &lt;p className="px-3 text-xs font-medium text-muted-foreground mb-2"&gt;
+            SETTINGS
+          &lt;/p&gt;
+          &lt;div className="space-y-1"&gt;
+            {settingsNav.map((item) => (
+              &lt;NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    isActive ? "bg-primary text-primary-foreground" : "hover:bg-accent"
+                  }`
+                }
+              &gt;
+                &lt;item.icon className="h-4 w-4" /&gt;
+                {item.label}
+              &lt;/NavLink&gt;
+            ))}
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/nav&gt;
+    &lt;/aside&gt;
+  );
+}</code></pre>
+    </section>
+
+    <!-- SECTION 6: HOOKS -->
+    <section id="hooks">
+      <h2>6. Custom Hooks</h2>
+
+      <h3>6.1 useOrganization Hook</h3>
+      <div class="file-header">src/hooks/useOrganization.ts</div>
+      <pre><code class="ts">import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  settings: Record&lt;string, any&gt;;
+}
+
+interface OrganizationMember {
+  organization_id: string;
+  role: "owner" | "admin" | "member";
+  organization: Organization;
+}
+
+export function useOrganization() {
+  const { user } = useAuth();
+  const [organizations, setOrganizations] = useState&lt;OrganizationMember[]&gt;([]);
+  const [currentOrg, setCurrentOrg] = useState&lt;Organization | null&gt;(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      fetchOrganizations();
+    } else {
+      setOrganizations([]);
+      setCurrentOrg(null);
+      setLoading(false);
+    }
+  }, [user]);
+
+  const fetchOrganizations = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("organization_members")
+        .select(`
+          organization_id,
+          role,
+          organization:organizations (*)
+        `)
+        .eq("user_id", user!.id);
+
+      if (error) throw error;
+
+      const orgs = data?.map((m) => ({
+        organization_id: m.organization_id,
+        role: m.role as "owner" | "admin" | "member",
+        organization: m.organization as unknown as Organization,
+      })) || [];
+
+      setOrganizations(orgs);
+
+      // Set current org from localStorage or first org
+      const savedOrgId = localStorage.getItem("currentOrgId");
+      const savedOrg = orgs.find((o) => o.organization_id === savedOrgId);
+      
+      if (savedOrg) {
+        setCurrentOrg(savedOrg.organization);
+      } else if (orgs.length > 0) {
+        setCurrentOrg(orgs[0].organization);
+        localStorage.setItem("currentOrgId", orgs[0].organization_id);
+      }
+    } catch (error) {
+      console.error("Failed to fetch organizations:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchOrganization = (orgId: string) => {
+    const org = organizations.find((o) => o.organization_id === orgId);
+    if (org) {
+      setCurrentOrg(org.organization);
+      localStorage.setItem("currentOrgId", orgId);
+    }
+  };
+
+  const createOrganization = async (name: string) => {
+    const slug = name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+
+    const { data: org, error: orgError } = await supabase
+      .from("organizations")
+      .insert({ name, slug })
+      .select()
+      .single();
+
+    if (orgError) throw orgError;
+
+    // Add user as owner
+    const { error: memberError } = await supabase
+      .from("organization_members")
+      .insert({
+        organization_id: org.id,
+        user_id: user!.id,
+        role: "owner",
+      });
+
+    if (memberError) throw memberError;
+
+    await fetchOrganizations();
+    return org;
+  };
+
+  const getCurrentRole = (): "owner" | "admin" | "member" | null => {
+    if (!currentOrg) return null;
+    const membership = organizations.find(
+      (o) => o.organization_id === currentOrg.id
+    );
+    return membership?.role || null;
+  };
+
+  return {
+    organizations,
+    currentOrg,
+    loading,
+    switchOrganization,
+    createOrganization,
+    getCurrentRole,
+    isOwner: getCurrentRole() === "owner",
+    isAdmin: getCurrentRole() === "admin" || getCurrentRole() === "owner",
+    refetch: fetchOrganizations,
+  };
+}</code></pre>
+
+      <h3>6.2 useContacts Hook</h3>
+      <div class="file-header">src/hooks/useContacts.ts</div>
+      <pre><code class="ts">import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface Contact {
+  id: string;
+  organization_id: string;
+  email: string;
+  first_name: string | null;
+  last_name: string | null;
+  full_name: string | null;
+  phone: string | null;
+  company: string | null;
+  job_title: string | null;
+  source: string;
+  tags: string[];
+  custom_fields: Record&lt;string, any&gt;;
+  created_at: string;
+  updated_at: string;
+  last_activity_at: string | null;
+}
+
+interface CreateContactData {
+  email: string;
+  first_name?: string;
+  last_name?: string;
+  phone?: string;
+  company?: string;
+  job_title?: string;
+  tags?: string[];
+  custom_fields?: Record&lt;string, any&gt;;
+}
+
+export function useContacts(organizationId: string | undefined) {
+  const queryClient = useQueryClient();
+
+  const contactsQuery = useQuery({
+    queryKey: ["contacts", organizationId],
+    queryFn: async () => {
+      if (!organizationId) return [];
+      
+      const { data, error } = await supabase
+        .from("contacts")
+        .select("*")
+        .eq("organization_id", organizationId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as Contact[];
+    },
+    enabled: !!organizationId,
+  });
+
+  const createContact = useMutation({
+    mutationFn: async (contactData: CreateContactData) => {
+      if (!organizationId) throw new Error("No organization selected");
+
+      const { data, error } = await supabase
+        .from("contacts")
+        .insert({
+          organization_id: organizationId,
+          ...contactData,
+          source: "manual",
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["contacts", organizationId] });
+      toast.success("Contact created successfully");
+    },
+    onError: (error) => {
+      console.error("Failed to create contact:", error);
+      toast.error("Failed to create contact");
+    },
+  });
+
+  const updateContact = useMutation({
+    mutationFn: async ({ id, ...data }: Partial&lt;Contact&gt; & { id: string }) => {
+      const { data: updated, error } = await supabase
+        .from("contacts")
+        .update(data)
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return updated;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["contacts", organizationId] });
+      toast.success("Contact updated successfully");
+    },
+    onError: (error) => {
+      console.error("Failed to update contact:", error);
+      toast.error("Failed to update contact");
+    },
+  });
+
+  const deleteContact = useMutation({
+    mutationFn: async (contactId: string) => {
+      const { error } = await supabase
+        .from("contacts")
+        .delete()
+        .eq("id", contactId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["contacts", organizationId] });
+      toast.success("Contact deleted successfully");
+    },
+    onError: (error) => {
+      console.error("Failed to delete contact:", error);
+      toast.error("Failed to delete contact");
+    },
+  });
+
+  return {
+    contacts: contactsQuery.data || [],
+    isLoading: contactsQuery.isLoading,
+    error: contactsQuery.error,
+    createContact,
+    updateContact,
+    deleteContact,
+    refetch: contactsQuery.refetch,
+  };
+}</code></pre>
+    </section>
+
+    <!-- SECTION 7: FORMSEDGE INTEGRATION -->
+    <section id="formsedge">
+      <h2>7. FormsEdge Integration Points</h2>
+
+      <div class="card card-success">
+        <h3>Minimal FormsEdge Changes Required</h3>
+        <p>Only one file needs modification in FormsEdge to add CRMsedge as an integration option:</p>
+      </div>
+
+      <h3>7.1 Add CRMsedge to Integration Types</h3>
+      <div class="file-header">src/pages/FormIntegrations.tsx (FormsEdge - add to existing)</div>
+      <pre><code class="ts">// Add to integrationTypes array:
+{
+  id: 'crmsedge',
+  name: 'CRMsedge',
+  description: 'Automatically create and update CRM contacts from form submissions',
+  icon: Users,  // from lucide-react
+  category: 'crm',
+  comingSoon: false,  // Set to true until CRMsedge is launched
+  fields: [
+    {
+      name: 'webhook_url',
+      label: 'Webhook URL',
+      type: 'text',
+      placeholder: 'https://your-crmsedge-url/functions/v1/crm-webhook-receiver/org-id',
+      required: true,
+    },
+    {
+      name: 'webhook_secret',
+      label: 'Webhook Secret',
+      type: 'password',
+      placeholder: 'Your CRMsedge webhook secret',
+      required: true,
+    },
+  ],
+}</code></pre>
+
+      <h3>7.2 Integration Workflow</h3>
+      <div class="diagram">
+User Journey: FormsEdge → CRMsedge Integration
+
+┌─────────────────────────────────────────────────────────────────────┐
+│  CRMSEDGE SETUP                                                      │
+├─────────────────────────────────────────────────────────────────────┤
+│  1. User creates CRMsedge account                                    │
+│  2. Creates organization                                             │
+│  3. Goes to Settings → Integrations → FormsEdge                      │
+│  4. Clicks "Generate Webhook Credentials"                            │
+│  5. Receives: webhook_url + webhook_secret                           │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│  FORMSEDGE SETUP                                                     │
+├─────────────────────────────────────────────────────────────────────┤
+│  1. User goes to Form → Settings → Integrations                      │
+│  2. Selects "SimpleCRM" integration                                  │
+│  3. Pastes webhook_url and webhook_secret                            │
+│  4. Saves integration                                                │
+└─────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│  RUNTIME FLOW                                                        │
+├─────────────────────────────────────────────────────────────────────┤
+│  1. User submits form on FormsEdge                                   │
+│  2. FormsEdge webhook-dispatcher sends payload to SimpleCRM          │
+│  3. SimpleCRM crm-webhook-receiver:                                  │
+│     a. Verifies HMAC signature                                       │
+│     b. Checks for duplicate event_id                                 │
+│     c. Extracts email, name, phone, company from answers             │
+│     d. Upserts contact (create or update)                            │
+│     e. Creates activity record with form submission details          │
+│  4. Contact appears in SimpleCRM with full submission history        │
+└─────────────────────────────────────────────────────────────────────┘
+      </div>
+    </section>
+
+    <!-- SECTION 8: SECURITY -->
+    <section id="security">
+      <h2>8. Security Considerations</h2>
+
+      <div class="grid">
+        <div class="card card-accent">
+          <h4>✓ HMAC Signature Verification</h4>
+          <p>All webhooks are verified using SHA-256 HMAC signatures. Invalid signatures are rejected with 401.</p>
+        </div>
+        <div class="card card-accent">
+          <h4>✓ Event ID Idempotency</h4>
+          <p>Duplicate events are detected using event_id and rejected to prevent double-processing.</p>
+        </div>
+        <div class="card card-accent">
+          <h4>✓ Row Level Security</h4>
+          <p>All tables have RLS enabled. Users can only access data within their organization.</p>
+        </div>
+        <div class="card card-accent">
+          <h4>✓ Role-Based Access</h4>
+          <p>Roles stored in separate user_roles table. Security definer functions prevent RLS recursion.</p>
+        </div>
+        <div class="card card-accent">
+          <h4>✓ Service Role for Webhooks</h4>
+          <p>Webhook receiver uses service role key to bypass RLS for upserts after signature verification.</p>
+        </div>
+        <div class="card card-accent">
+          <h4>✓ Input Validation</h4>
+          <p>Email validation, field extraction, and sanitization before database operations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: CHECKLIST -->
+    <section id="checklist">
+      <h2>9. Implementation Checklist</h2>
+
+      <h3>Phase 1: Foundation (Week 1)</h3>
+      <ul class="checklist">
+        <li>Create new Lovable project "SimpleCRM"</li>
+        <li>Enable Lovable Cloud (Supabase)</li>
+        <li>Run Migration 1: Enums and Base Types</li>
+        <li>Run Migration 2: Organizations</li>
+        <li>Run Migration 3: User Roles</li>
+        <li>Run Migration 4: Profiles</li>
+        <li>Configure Supabase Auth (email + auto-confirm)</li>
+        <li>Create AuthContext and basic auth pages</li>
+        <li>Create organization creation flow (on first login)</li>
+        <li>Create basic layout with sidebar navigation</li>
+      </ul>
+
+      <h3>Phase 2: Core CRM (Week 1-2)</h3>
+      <ul class="checklist">
+        <li>Run Migration 5: FormsEdge Connections</li>
+        <li>Run Migration 6: Contacts</li>
+        <li>Run Migration 7: Contact Activities</li>
+        <li>Run Migration 11: Updated_at Triggers</li>
+        <li>Create ContactList component</li>
+        <li>Create ContactDetail component</li>
+        <li>Create ContactActivityTimeline component</li>
+        <li>Create Add/Edit Contact form</li>
+        <li>Create useContacts hook</li>
+        <li>Create Dashboard with DashboardStats</li>
+      </ul>
+
+      <h3>Phase 3: FormsEdge Integration (Week 2)</h3>
+      <ul class="checklist">
+        <li>Run Migration 10: Webhook Logs</li>
+        <li>Deploy crm-webhook-receiver edge function</li>
+        <li>Deploy generate-webhook-secret edge function</li>
+        <li>Update supabase/config.toml with function configs</li>
+        <li>Create FormsEdgeConnectionSetup component</li>
+        <li>Create Settings → Integrations page</li>
+        <li>Create Webhook Logs viewer component</li>
+        <li>Test end-to-end: FormsEdge form → SimpleCRM contact</li>
+      </ul>
+
+      <h3>Phase 4: Deals & Tasks (Week 3)</h3>
+      <ul class="checklist">
+        <li>Run Migration 8: Deals</li>
+        <li>Run Migration 9: Tasks</li>
+        <li>Create Deal Pipeline (Kanban view)</li>
+        <li>Create Deal detail view</li>
+        <li>Create Task list component</li>
+        <li>Create Task detail/edit modal</li>
+        <li>Link deals and tasks to contacts</li>
+        <li>Add activity logging for deal/task changes</li>
+      </ul>
+
+      <h3>Phase 5: Polish & Launch (Week 4)</h3>
+      <ul class="checklist">
+        <li>Add search and filtering to all lists</li>
+        <li>Add tags management</li>
+        <li>Add custom fields editor</li>
+        <li>Create onboarding flow</li>
+        <li>Add organization settings page</li>
+        <li>Add team member invitations</li>
+        <li>Performance optimization and testing</li>
+        <li>Deploy to production</li>
+      </ul>
+
+      <h3>FormsEdge Updates (Minimal)</h3>
+      <ul class="checklist">
+        <li>Add SimpleCRM to integration types in FormIntegrations.tsx</li>
+        <li>Optional: Add "Connect to SimpleCRM" marketing link</li>
+        <li>Optional: Add SimpleCRM to documentation</li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <footer style="text-align: center; padding: 2rem; color: var(--text-muted);">
+      <p>SimpleCRM Technical Specification v1.0</p>
+      <p>For FormsEdge Integration • Option B: Separate Database Architecture</p>
+      <p style="margin-top: 1rem; font-size: 0.875rem;">
+        Generated by Lovable AI • Ready for implementation in a new Lovable project
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
